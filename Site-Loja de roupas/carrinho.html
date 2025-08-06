@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho - Rancho Country Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f5ecd7; color: #4e2e0e; }
+        .navbar, .footer-bg { background-color: #7c4a02 !important; }
+        .navbar .navbar-brand, .navbar .nav-link, .footer-bg { color: #fff8e1 !important; }
+        .btn-secondary, .btn-secondary:hover { background-color: #a67c52 !important; border-color: #a67c52 !important; }
+        .card { background-color: #e7d3b0; border: none; box-shadow: 0 0 10px #a67c52; }
+
+        /* Botão de voltar */
+        .btn-voltar {
+            position: absolute;
+            right: 20px;
+            top: 50px;
+            font-size: 1.8rem;
+            text-decoration: none;
+            color: #7c4a02;
+            font-weight: bold;
+            background: none;
+            border: none;
+        }
+        .btn-voltar:hover {
+            color: #a94442;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Rancho Country Store</a>
+        </div>
+    </nav>
+
+    <!-- Botão X para voltar -->
+    <a href="produtos.html" class="btn-voltar" title="Voltar para produtos">&times;</a>
+
+    <div class="container mt-4">
+        <h2 class="mb-4">Seu Carrinho</h2>
+
+        <div id="carrinhoContainer" class="row"></div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <label for="pagamento" class="form-label">Forma de Pagamento:</label>
+                <select id="pagamento" class="form-select" onchange="exibirParcelas()">
+                    <option value="credito">Cartão de Crédito</option>
+                    <option value="debito">Cartão de Débito</option>
+                    <option value="pix">Pix</option>
+                    <option value="boleto">Boleto</option>
+                </select>
+            </div>
+            <div class="col-md-6" id="parcelamentoContainer" style="display: none;">
+                <label for="parcelas" class="form-label">Parcelamento:</label>
+                <select id="parcelas" class="form-select" onchange="exibirTotal()">
+                    <option value="1">1x sem juros</option>
+                    <option value="2">2x sem juros</option>
+                    <option value="3">3x sem juros</option>
+                    <option value="6">6x sem juros</option>
+                    <option value="12">12x sem juros</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="totalContainer" class="mt-4 text-end fw-bold fs-5"></div>
+        <div id="parcelamentoInfo" class="text-end text-muted"></div>
+
+        <div class="text-end mt-3">
+            <button class="btn btn-secondary" onclick="finalizarCompra()">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <footer class="footer-bg text-white text-center py-3 mt-4">
+        &copy; 2025 Rancho Country Store - Todos os direitos reservados.
+    </footer>
+
+    <script>
+        function carregarCarrinho() {
+            const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            const container = document.getElementById('carrinhoContainer');
+            container.innerHTML = '';
+            let total = 0;
+
+            if (carrinho.length === 0) {
+                container.innerHTML = '<p class="text-muted">Seu carrinho está vazio.</p>';
+                document.getElementById('totalContainer').innerHTML = '';
+                document.getElementById('parcelamentoInfo').innerHTML = '';
+                return;
+            }
+
+            carrinho.forEach((item, index) => {
+                total += item.preco * item.quantidade;
+                container.innerHTML += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card p-3">
+                            <div class="d-flex align-items-start">
+                                <img src="${item.img}" alt="${item.nome}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; margin-right: 15px;">
+                                <div class="flex-grow-1">
+                                    <h5>${item.nome}</h5>
+                                    <p class="mb-1">Preço: R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+                                    <div class="mb-2 d-flex align-items-center">
+                                        <label class="me-2 mb-0">Qtd:</label>
+                                        <input type="number" min="1" value="${item.quantidade}" class="form-control form-control-sm me-2" style="width: 70px;" onchange="atualizarQuantidade(${index}, this.value)">
+                                    </div>
+                                    <button class="btn btn-sm btn-danger" onclick="removerItem(${index})">Remover</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            exibirTotal();
+        }
+
+        function atualizarQuantidade(index, novaQtd) {
+            let carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            novaQtd = parseInt(novaQtd);
+            if (novaQtd < 1 || isNaN(novaQtd)) return;
+            carrinho[index].quantidade = novaQtd;
+            localStorage.setItem('carrinho', JSON.stringify(carrinho));
+            carregarCarrinho();
+        }
+
+        function removerItem(index) {
+            let carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            carrinho.splice(index, 1);
+            localStorage.setItem('carrinho', JSON.stringify(carrinho));
+            carregarCarrinho();
+        }
+
+        function exibirParcelas() {
+            const forma = document.getElementById('pagamento').value;
+            const parcelas = document.getElementById('parcelamentoContainer');
+            parcelas.style.display = forma === 'credito' ? 'block' : 'none';
+            exibirTotal();
+        }
+
+        function exibirTotal() {
+            const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            const total = carrinho.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
+            document.getElementById('totalContainer').innerText = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
+
+            const forma = document.getElementById('pagamento').value;
+            const parcelaSelecionada = parseInt(document.getElementById('parcelas')?.value || 1);
+
+            const info = document.getElementById('parcelamentoInfo');
+            if (forma === 'credito') {
+                const valorParcela = total / parcelaSelecionada;
+                info.innerText = `${parcelaSelecionada}x de R$ ${valorParcela.toFixed(2).replace('.', ',')} sem juros`;
+            } else {
+                info.innerText = '';
+            }
+        }
+
+        function finalizarCompra() {
+            const forma = document.getElementById('pagamento').value;
+            alert(`Compra finalizada com sucesso!\nForma de pagamento: ${forma.toUpperCase()}`);
+            localStorage.removeItem('carrinho');
+            carregarCarrinho();
+        }
+
+        // Inicializa carrinho e total ao carregar
+        carregarCarrinho();
+        exibirParcelas();
+    </script>
+</body>
+</html>

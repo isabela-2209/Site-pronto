@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos - Rancho Country Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f5ecd7; color: #4e2e0e; }
+        .navbar, .footer-bg { background-color: #7c4a02 !important; }
+        .navbar .navbar-brand, .navbar .nav-link, .footer-bg { color: #fff8e1 !important; }
+        .navbar .nav-link.active, .navbar .nav-link:focus, .navbar .nav-link:hover { color: #ffd180 !important; }
+        .btn-secondary, .btn-secondary:focus, .btn-secondary:hover {
+            background-color: #a67c52 !important; border-color: #a67c52 !important; color: #fff8e1 !important;
+        }
+        .card { background-color: #e7d3b0; color: #4e2e0e; border: none; box-shadow: 0 0 10px #a67c52; }
+        .card-img-top { border-radius: 10px 10px 0 0; object-fit: cover; height: 200px; }
+        .brand-logo { max-width: 120px; max-height: 80px; margin-bottom: 10px; }
+        .logo-img { height: 40px; width: 40px; object-fit: contain; margin-right: 10px; vertical-align: middle; }
+        .navbar-brand { display: flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: bold; }
+        .search-bar { max-width: 400px; margin: 0 auto 30px auto; }
+        body.dark-mode { background-color: #3b2612 !important; color: #ffe0b2 !important; }
+        .dark-mode .navbar, .dark-mode .footer-bg { background-color: #4e2e0e !important; }
+        .dark-mode .navbar .navbar-brand, .dark-mode .navbar .nav-link, .dark-mode .footer-bg { color: #ffe0b2 !important; }
+        .dark-mode .navbar .nav-link.active, .dark-mode .navbar .nav-link:focus, .dark-mode .navbar .nav-link:hover { color: #ffd180 !important; }
+        .dark-mode .btn-secondary, .dark-mode .btn-secondary:focus, .dark-mode .btn-secondary:hover {
+            background-color: #7c4a02 !important; border-color: #7c4a02 !important; color: #ffe0b2 !important;
+        }
+        .dark-mode .card { background-color: #5d3a1a; color: #ffe0b2; }
+        .dark-mode .card-img-top { border-color: #ffd180; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="logotipo.jpg" alt="Logo Rancho Country" class="logo-img">
+                Rancho Country Store
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="páginainicial.html">Início</a></li>
+                    <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
+                    <li class="nav-item"><a class="nav-link" href="marcas.html">Marcas</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="carrinho.html">
+                            Carrinho (<span id="contador-carrinho">0</span>)
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="pedidos.html">Meus Pedidos</a></li>
+                    <li class="nav-item">
+                        <button class="btn btn-secondary" id="btn-darkmode" type="button">🌙 Modo Escuro</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <form class="search-bar mb-4">
+            <div class="input-group">
+                <input type="text" id="searchInput" class="form-control" placeholder="Pesquisar produtos...">
+                <button class="btn btn-secondary" type="button" id="btnSearch">Buscar</button>
+            </div>
+        </form>
+        <div class="row" id="produtosLista"></div>
+    </div>
+
+    <footer class="footer-bg text-white text-center py-3 mt-4">
+        &copy; 2025 Rancho Country Store - Todos os direitos reservados.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const produtos = [
+            { nome: "Chapéu Pralana Biplay", preco: 620.00, img: "chapeu pralana.jpeg", descricao: "Chapéu legítimo Pralana, estilo country, resistente e confortável." },
+            { nome: "Camisa Wrangler Xadrez", preco: 180.00, img: "camisawrangler-foto.jpeg", descricao: "Camisa Wrangler xadrez, algodão premium, perfeita para festas e rodeios." },
+            { nome: "Bota Country Ariat", preco: 1550.00, img: "bota ariat.png", descricao: "Bota Ariat original, couro legítimo, conforto e durabilidade." },
+            { nome: "Cinto Country Bordado", preco: 120.00, img: "cinto bordado.webp", descricao: "Cinto de couro bordado, acabamento premium, estilo autêntico." },
+            { nome: "Calça Jeans Wrangler", preco: 210.00, img: "calça wrangler.webp", descricao: "Calça jeans Wrangler, modelagem country, resistente e confortável." },
+            { nome: "Jaqueta Jeans Country", preco: 350.00, img: "jaqueta jeans.jpeg", descricao: "Jaqueta jeans country, resistente ao frio, visual autêntico e moderno." },
+            { nome: "Fivela Country ", preco: 200.00, img: "fivela.jpg", descricao: "Fivela country dourada, acabamento detalhado, ideal para rodeios." },
+            { nome: "Vestido Country Feminino", preco: 270.00, img: "vestido.jpeg", descricao: "Vestido country feminino, leve, confortável e estiloso para festas." },
+            { nome: "Camisa Social Country Feminina", preco: 250.00, img: "camisa feminina.webp", descricao: "Camisa social country masculina, tecido leve, ideal para eventos." },
+            { nome: "Bota Texana Feminina", preco: 950.00, img: "bota feminina.webp", descricao: "Bota texana feminina, couro legítimo, salto médio, super confortável." },
+            { nome: "Boné Country Bordado", preco: 130.00, img: "boné.jpeg", descricao: "Boné country bordado, ajuste regulável, proteção e estilo." },
+            { nome: "Saia Jeans Country", preco: 140.00, img: "saia country.jpeg", descricao: "Saia jeans country, modelagem moderna, perfeita para o dia a dia." }
+        ];
+
+        function renderizarProdutos(lista) {
+            const container = document.getElementById('produtosLista');
+            container.innerHTML = '';
+            if (lista.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted">Nenhum produto encontrado.</div>';
+                return;
+            }
+            lista.forEach(produto => {
+                container.innerHTML += `
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <img src="${produto.img}" class="card-img-top" alt="${produto.nome}">
+                            <div class="card-body">
+                                <h5 class="card-title">${produto.nome}</h5>
+                                <p class="card-text">${produto.descricao}</p>
+                                <p class="fw-bold mb-2">R$ ${produto.preco.toFixed(2).replace('.', ',')}</p>
+                                <button class="btn btn-secondary" onclick="adicionarAoCarrinho('${produto.nome}')">Adicionar ao Carrinho</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function adicionarAoCarrinho(nomeProduto) {
+            const produto = produtos.find(p => p.nome === nomeProduto);
+            if (!produto) return;
+
+            let carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            const idx = carrinho.findIndex(item => item.nome === produto.nome);
+
+            if (idx > -1) {
+                carrinho[idx].quantidade += 1;
+            } else {
+                carrinho.push({ ...produto, quantidade: 1 });
+            }
+
+            localStorage.setItem('carrinho', JSON.stringify(carrinho));
+            atualizarContadorCarrinho();
+            mostrarToast(`${produto.nome} adicionado ao carrinho!`);
+        }
+
+        function atualizarContadorCarrinho() {
+            const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+            const total = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+            document.getElementById('contador-carrinho').textContent = total;
+        }
+
+        function mostrarToast(mensagem) {
+            const toast = document.createElement('div');
+            toast.textContent = mensagem;
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.right = '20px';
+            toast.style.background = '#7c4a02';
+            toast.style.color = '#fff8e1';
+            toast.style.padding = '10px 20px';
+            toast.style.borderRadius = '8px';
+            toast.style.boxShadow = '0 0 10px rgba(0,0,0,0.3)';
+            toast.style.zIndex = '9999';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        document.getElementById('btnSearch').onclick = function () {
+            const termo = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtrados = produtos.filter(p =>
+                p.nome.toLowerCase().includes(termo) ||
+                p.descricao.toLowerCase().includes(termo)
+            );
+            renderizarProdutos(filtrados);
+        };
+
+        document.getElementById('searchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('btnSearch').click();
+            }
+        });
+
+        document.getElementById('btn-darkmode').onclick = function () {
+            document.body.classList.toggle('dark-mode');
+        };
+
+        // Inicialização
+        renderizarProdutos(produtos);
+        atualizarContadorCarrinho();
+    </script>
+</body>
+</html>
